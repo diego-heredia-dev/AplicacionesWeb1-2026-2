@@ -1,0 +1,68 @@
+/* Bloque: site-header */
+
+.site-header {
+    padding: 16px;
+    background-color: #333;
+    color: white;
+}
+
+.site-header__title {
+    margin: 0;
+    font-size: 24px;
+}
+
+
+/* Bloque: app */
+
+.app {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+/* Bloque: restaurant-page */
+
+.restaurant-page {
+    padding: 20px;
+}
+
+.restaurant-page__title {
+    margin-bottom: 20px;
+}
+
+
+/* Bloque: button */
+
+.button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.button--primary {
+    background-color: #333;
+    color: white;
+}
+
+
+/* Bloque: restaurant-list */
+
+.restaurant-list {
+    margin-top: 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.restaurant-list__item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.restaurant-list__name {
+    font-weight: bold;
+}

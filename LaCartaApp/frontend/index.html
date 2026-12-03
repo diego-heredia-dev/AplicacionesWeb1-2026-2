@@ -1,33 +1,24 @@
-<body>
-    <div id="app">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <header class="app-header">
-            <h1 class="app-header__title">La Carta</h1>
-            <p class="app-header__subtitle">
-                Sistema de gestión de restaurantes
-            </p>
-        </header>
+    <title>Restaurantes - La Carta</title>
 
-        <main class="restaurant-list">
-            <h2 class="restaurant-list__title">Restaurantes</h2>
-
-            <div
-                class="restaurant-list__container"
-                id="restaurants"
-            >
-                <p>Cargando restaurantes...</p>
-            </div>
-        </main>
-
-    </div>
-
-    <template id="restaurant-card-template">
-        <article class="restaurant-card">
-            <h3 class="restaurant-card__name"></h3>
-            <p class="restaurant-card__city"></p>
-            <p class="restaurant-card__dishes"></p>
-        </article>
-    </template>
+    <link rel="stylesheet" href="./css/main.css">
 
     <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <h1 class="site-header__title">La Carta</h1>
+    </header>
+
+    <main class="app" id="app">
+        <!-- JavaScript generará el contenido aquí -->
+    </main>
+
 </body>
+</html>

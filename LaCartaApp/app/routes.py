@@ -6,6 +6,12 @@ from .auth.decorators import requires_auth
 from decimal import Decimal, InvalidOperation
 from sqlalchemy.orm import selectinload
 
+from .repositories.restaurante_repository import RestauranteRepository
+from .services.restaurante_service import RestauranteService
+
+restaurante_repository = RestauranteRepository()
+restaurante_service = RestauranteService(restaurante_repository)
+
 bp = Blueprint("lacarta", __name__)
 
 @bp.route("/")
@@ -19,17 +25,7 @@ def salud():
 
 @bp.route("/restaurantes")
 def listar_restaurantes():
-    ciudad = request.args.get('ciudad', '').strip()
-
-    query = Restaurante.query
-
-    #Agrega un filtro al query
-    if ciudad:
-        query = query.filter(
-            Restaurante.ciudad.ilike(ciudad)
-        )
-
-    restaurantes = query.order_by(Restaurante.nombre).all()
+    restaurantes = restaurante_service.listar()
 
     return render_template(
         'restaurantes/index.html',
@@ -38,11 +34,7 @@ def listar_restaurantes():
 
 @bp.route("/api/restaurantes", methods=["GET"])
 def api_listar_restaurantes():
-    query = Restaurante.query
-
-    restaurantes = query.options(
-        selectinload(Restaurante.platos)
-    ).order_by(Restaurante.nombre).all()
+    restaurantes = restaurante_service.listar()
 
     return jsonify({
         "restaurantes": [
@@ -64,6 +56,29 @@ def detalle_restaurante(restaurante_id):
         'restaurantes/detalle.html',
         restaurante=restaurante
     )
+
+@bp.route("/api/restaurantes/<int:restaurante_id>")
+def api_detalle_restaurante(restaurante_id):
+    restaurante = db.get_or_404(Restaurante, restaurante_id)
+
+    return jsonify({
+        "restaurante": {
+            "id": restaurante.id,
+            "nombre": restaurante.nombre,
+            "ciudad": restaurante.ciudad,
+            "direccion": restaurante.direccion,
+            "telefono": restaurante.telefono,
+            "platos": [
+                {
+                    "id": plato.id,
+                    "nombre": plato.nombre,
+                    "precio": float(plato.precio),
+                    "disponible": plato.disponible
+                }
+                for plato in restaurante.platos
+            ]
+        }
+    })
 
 @bp.route("/restaurantes/crear", methods=['GET', 'POST'])
 @requires_auth("write:carta")
