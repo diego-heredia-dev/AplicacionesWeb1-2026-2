@@ -11,8 +11,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-COPY gunicorn.conf.py .
-
 EXPOSE 5000
 
 CMD ["gunicorn", "--config", "gunicorn.conf.py", "wsgi:app"]
