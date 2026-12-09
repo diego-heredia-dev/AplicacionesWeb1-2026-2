@@ -9,7 +9,7 @@ class MovimientoInventario(models.Model):
         AJUSTE = 'ajuste', 'Ajuste'
         VENTA = 'venta', 'Venta'
         REVERSIÓN_VENTA = 'reversion_venta', 'Reversión de venta'
-
+    
     variante = models.ForeignKey(
         'inventario.VarianteProducto',
         on_delete=models.PROTECT,
@@ -25,6 +25,14 @@ class MovimientoInventario(models.Model):
     fecha = models.DateTimeField(auto_now_add=True)
     usuario_auth0_sub = models.CharField(max_length=255)
 
+    venta = models.ForeignKey(
+        'ventas.Venta',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='movimientos_inventario'
+    )
+    
     class Meta:
         db_table = 'movimientos_inventario'
         ordering = ['-fecha']
