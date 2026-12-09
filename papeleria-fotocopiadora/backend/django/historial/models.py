@@ -1,3 +1,49 @@
 from django.db import models
+from django.db.models import F, Q
 
-# Create your models here.
+
+class MovimientoInventario(models.Model):
+
+    class TipoOperacion(models.TextChoices):
+        ENTRADA = 'entrada', 'Entrada'
+        AJUSTE = 'ajuste', 'Ajuste'
+        VENTA = 'venta', 'Venta'
+        REVERSIÓN_VENTA = 'reversion_venta', 'Reversión de venta'
+
+    variante = models.ForeignKey(
+        'inventario.VarianteProducto',
+        on_delete=models.PROTECT,
+        related_name='movimientos'
+    )
+    tipo_operacion = models.CharField(
+        max_length=20,
+        choices=TipoOperacion.choices
+    )
+    cantidad_anterior = models.PositiveIntegerField()
+    variacion = models.IntegerField()
+    cantidad_resultante = models.PositiveIntegerField()
+    fecha = models.DateTimeField(auto_now_add=True)
+    usuario_auth0_sub = models.CharField(max_length=255)
+
+    class Meta:
+        db_table = 'movimientos_inventario'
+        ordering = ['-fecha']
+        indexes = [
+            models.Index(
+                fields=['variante', '-fecha'],
+                name='idx_mov_variante_fecha'
+            ),
+            models.Index(
+                fields=['-fecha'],
+                name='idx_mov_fecha'
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(cantidad_resultante=F('cantidad_anterior') + F('variacion')),
+                name='ck_mov_cantidad_resultante'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.variante} - {self.tipo_operacion} - {self.fecha}'
