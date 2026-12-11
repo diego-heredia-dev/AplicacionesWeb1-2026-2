@@ -1,3 +1,4 @@
+import AuthPanel from './AuthPanel.jsx'
 import './App.css'
 
 function App() {
@@ -10,32 +11,32 @@ function App() {
   const isAdmin = isAdminHost || pathname.startsWith('/administracion')
   const isStore = isStoreHost || pathname.startsWith('/tienda')
 
-  if (isAdmin) {
-    return (
-      <main>
-        <h1>Administración</h1>
-        <p>Panel de administración de Papelería-Fotocopiadora Ticona.</p>
-      </main>
-    )
-  }
-
-  if (isStore) {
-    return (
-      <main>
-        <h1>Tienda</h1>
-        <p>Panel de ventas de Papelería-Fotocopiadora Ticona.</p>
-      </main>
-    )
-  }
+  const title = isAdmin
+    ? 'Administración'
+    : isStore
+      ? 'Tienda'
+      : 'Papelería-Fotocopiadora Ticona'
 
   return (
     <main>
-      <h1>Papelería-Fotocopiadora Ticona</h1>
-      <p>Selecciona una interfaz:</p>
-      <nav>
-        <a href="/administracion">Administración</a>
-        <a href="/tienda">Tienda</a>
-      </nav>
+      <h1>{title}</h1>
+
+      {isAdmin && (
+        <p>Panel de administración de Papelería-Fotocopiadora Ticona.</p>
+      )}
+
+      {isStore && (
+        <p>Panel de ventas de Papelería-Fotocopiadora Ticona.</p>
+      )}
+
+      {!isAdmin && !isStore && (
+        <nav>
+          <a href="/administracion">Administración</a>
+          <a href="/tienda">Tienda</a>
+        </nav>
+      )}
+
+      <AuthPanel />
     </main>
   )
 }
