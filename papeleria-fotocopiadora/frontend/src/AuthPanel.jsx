@@ -57,7 +57,7 @@ function AuthPanel() {
         throw new Error('Auth0 no devolvió un Access Token.')
       }
 
-      const response = await fetch('/api/auth-test', {
+      const response = await fetch('/metrics/auth-test', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
