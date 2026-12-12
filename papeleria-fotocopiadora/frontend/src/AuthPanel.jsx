@@ -15,17 +15,24 @@ function AuthPanel() {
   const [tokenMessage, setTokenMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
 
-  const iniciarSesion = async () => {
-    try {
-      await loginWithRedirect({
-        appState: {
-          returnTo: window.location.pathname,
-        },
-      })
-    } catch (error) {
-      setErrorMessage(error.message)
+    const iniciarSesion = async () => {
+        console.log('Botón de inicio de sesión pulsado')
+
+        try {
+            console.log('Iniciando redirección a Auth0')
+
+            await loginWithRedirect({
+                appState: {
+                    returnTo: window.location.pathname,
+                },
+            })
+
+            console.log('Solicitud de redirección completada')
+        } catch (error) {
+            console.error('Error al iniciar sesión:', error)
+            setErrorMessage(error.message)
+        }
     }
-  }
 
   const cerrarSesion = () => {
     logout({
