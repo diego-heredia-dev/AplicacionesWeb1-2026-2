@@ -55,6 +55,8 @@ services:
       FLASK_DB_PASSWORD: ${FLASK_DB_PASSWORD}
       DB_HOST: db
       DB_PORT: 5432
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     depends_on:
       migrate:
         condition: service_completed_successfully
