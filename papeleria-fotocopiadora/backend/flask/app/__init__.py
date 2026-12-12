@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request
 
-from .auth0 import requiere_autenticacion
+from .auth0 import requires_authentication
 
 
 def create_app():
@@ -11,11 +11,11 @@ def create_app():
         return {"status": "ok"}
 
     @app.get("/auth-test")
-    @requiere_autenticacion
+    @requires_authentication
     def auth_test():
         return jsonify({
-            "mensaje": "Autenticacion exitosa.",
-            "usuario": request.auth0_payload["sub"],
+            "message": "Authentication successful.",
+            "user": request.auth0_payload["sub"],
         })
 
     return app

@@ -1,18 +1,18 @@
 from django.http import JsonResponse
 from django.urls import path
 
-from config.auth0 import requiere_autenticacion
+from config.auth0 import requires_authentication
 
 
 def health(request):
     return JsonResponse({"status": "ok"})
 
 
-@requiere_autenticacion
+@requires_authentication
 def auth_test(request):
     return JsonResponse({
-        "mensaje": "Autenticacion exitosa.",
-        "usuario": request.auth0_payload["sub"],
+        "message": "Authentication successful.",
+        "user": request.auth0_payload["sub"],
     })
 
 
