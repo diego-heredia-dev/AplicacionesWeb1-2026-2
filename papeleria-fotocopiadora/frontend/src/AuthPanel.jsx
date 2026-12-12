@@ -42,7 +42,7 @@ function AuthPanel() {
     })
   }
 
-  const obtenerToken = async () => {
+  const getAccessToken = async () => {
     setTokenMessage('')
     setErrorMessage('')
 
@@ -54,18 +54,10 @@ function AuthPanel() {
       })
 
       if (!token) {
-        throw new Error('Auth0 no devolvió un Access Token.')
+        throw new Error('Auth0 did not return an Access Token.')
       }
 
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Error al validar el token.')
-      }
-
-      setTokenMessage(
-        `${data.mensaje} Usuario: ${data.usuario}`,
-      )
+      setTokenMessage('Access Token obtained successfully.')
     } catch (error) {
       setErrorMessage(error.message)
     }
