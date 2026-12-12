@@ -57,7 +57,21 @@ function AuthPanel() {
         throw new Error('Auth0 no devolvió un Access Token.')
       }
 
-      setTokenMessage('Access Token obtenido correctamente.')
+      const response = await fetch('/api/auth-test', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Error al validar el token.')
+      }
+
+      setTokenMessage(
+        `${data.mensaje} Usuario: ${data.usuario}`,
+      )
     } catch (error) {
       setErrorMessage(error.message)
     }
