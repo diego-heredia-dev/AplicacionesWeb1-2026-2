@@ -10,12 +10,4 @@ def create_app():
     def health():
         return {"status": "ok"}
 
-    @app.get("/auth-test")
-    @requires_authentication
-    def auth_test():
-        return jsonify({
-            "message": "Authentication successful.",
-            "user": request.auth0_payload["sub"],
-        })
-
     return app
