@@ -1,6 +1,6 @@
 import json
 
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
@@ -45,85 +45,72 @@ def products(request):
 
     return create_product(request)
 
-@csrf_exempt
-@require_http_methods(["PATCH"])
-@requires_permission("products:update")
-def update_product(request, product_id):
-    try:
-        data = json.loads(request.body)
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse(
-            {"error": "Invalid JSON body."},
-            status=400
-        )
-
-    try:
-        result = product_service.update_product(product_id, data)
-    except ProductValidationError as error:
-        return JsonResponse(
-            {"error": str(error)},
-            status=400
-        )
-    except ProductNotFoundError as error:
-        return JsonResponse(
-            {"error": str(error)},
-            status=404
-        )
-
-    return JsonResponse(result, status=200)
-
-@csrf_exempt
-@require_http_methods(["PATCH"])
-@requires_permission("products:update")
-def update_variant(request, variant_id):
-    try:
-        data = json.loads(request.body)
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse(
-            {"error": "Invalid JSON body."},
-            status=400
-        )
-
-    try:
-        result = product_service.update_variant(variant_id, data)
-    except ProductValidationError as error:
-        return JsonResponse(
-            {"error": str(error)},
-            status=400
-        )
-    except ProductNotFoundError as error:
-        return JsonResponse(
-            {"error": str(error)},
-            status=404
-        )
-
-    return JsonResponse(result, status=200)
-
-@csrf_exempt
-@require_http_methods(["DELETE"])
 @requires_permission("products:delete")
 def delete_product(request, product_id):
     try:
         product_service.delete_product(product_id)
     except ProductNotFoundError as error:
-        return JsonResponse(
-            {"error": str(error)},
-            status=404
-        )
+        return JsonResponse({"error": str(error)}, status=404)
 
-    return JsonResponse({}, status=204)
-
+    return HttpResponse(status=204)
 
 @csrf_exempt
-@require_http_methods(["DELETE"])
+@require_http_methods(["PATCH", "DELETE"])
+def update_product(request, product_id):
+    if request.method == "DELETE":
+        return delete_product(request, product_id)
+
+    return patch_product(request, product_id)
+
+
+@requires_permission("products:update")
+def patch_product(request, product_id):
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid JSON body."}, status=400)
+
+    try:
+        result = product_service.update_product(product_id, data)
+    except ProductValidationError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    except ProductNotFoundError as error:
+        return JsonResponse({"error": str(error)}, status=404)
+
+    return JsonResponse(result, status=200)
+
 @requires_permission("products:delete")
 def delete_variant(request, variant_id):
     try:
         product_service.delete_variant(variant_id)
     except ProductNotFoundError as error:
-        return JsonResponse(
-            {"error": str(error)},
-            status=404
-        )
+        return JsonResponse({"error": str(error)}, status=404)
 
-    return JsonResponse({}, status=204)
+    return HttpResponse(status=204)
+
+@csrf_exempt
+@require_http_methods(["PATCH", "DELETE"])
+def update_variant(request, variant_id):
+    if request.method == "DELETE":
+        return delete_variant(request, variant_id)
+
+    return patch_variant(request, variant_id)
+
+
+@requires_permission("products:update")
+def patch_variant(request, variant_id):
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid JSON body."}, status=400)
+
+    try:
+        result = product_service.update_variant(variant_id, data)
+    except ProductValidationError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    except ProductNotFoundError as error:
+        return JsonResponse({"error": str(error)}, status=404)
+
+    return JsonResponse(result, status=200)
+
+
