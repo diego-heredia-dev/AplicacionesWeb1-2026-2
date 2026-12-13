@@ -7,6 +7,36 @@ from inventario.repositories import product_repository
 from inventario.exceptions import ProductNotFoundError, ProductValidationError
 
 
+
+def validate_sale_price(value):
+    if value is None:
+        return None
+
+    if isinstance(value, bool):
+        raise ProductValidationError("Invalid sale price.")
+
+    try:
+        price = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        raise ProductValidationError("Invalid sale price.")
+
+    if not price.is_finite() or price < 0:
+        raise ProductValidationError("Invalid sale price.")
+
+    if price.as_tuple().exponent < -2 or price > Decimal("99999999.99"):
+        raise ProductValidationError("Invalid sale price.")
+
+    return price
+
+def validate_quantity(value):
+    if value is None:
+        return None
+
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ProductValidationError("Invalid quantity.")
+
+    return value
+
 def validate_product_name(value):
     if not isinstance(value, str):
         raise ProductValidationError("Product name must be a string.")
@@ -70,35 +100,6 @@ def validate_variants(value):
         })
 
     return validated_variants
-
-def validate_sale_price(value):
-    if value is None:
-        return None
-
-    if isinstance(value, bool):
-        raise ProductValidationError("Invalid sale price.")
-
-    try:
-        price = Decimal(str(value))
-    except (InvalidOperation, ValueError):
-        raise ProductValidationError("Invalid sale price.")
-
-    if not price.is_finite() or price < 0:
-        raise ProductValidationError("Invalid sale price.")
-
-    if price.as_tuple().exponent < -2 or price > Decimal("99999999.99"):
-        raise ProductValidationError("Invalid sale price.")
-
-    return price
-
-def validate_quantity(value):
-    if value is None:
-        return None
-
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ProductValidationError("Invalid quantity.")
-
-    return value
 
 def get_products():
     products = product_repository.get_active_products()
@@ -232,3 +233,94 @@ def update_product(product_id, data):
         "id": product.id,
         "nombre": product.nombre
     }
+
+def update_variant(variant_id, data):
+    if not isinstance(data, dict):
+        raise ProductValidationError("Request body must be a JSON object.")
+
+    if not data:
+        raise ProductValidationError("No fields provided for update.")
+
+    allowed_fields = {"color", "unidad_medida"}
+
+    if not set(data).issubset(allowed_fields):
+        raise ProductValidationError("Invalid fields provided.")
+
+    variant = product_repository.get_active_variant_by_id(variant_id)
+
+    if variant is None:
+        raise ProductNotFoundError("Variant not found.")
+
+    color = data.get("color", variant.color)
+    unit = data.get("unidad_medida", variant.unidad_medida)
+
+    if not isinstance(color, str):
+        raise ProductValidationError("Variant color must be a string.")
+
+    color = color.strip()
+
+    if len(color) > 50:
+        raise ProductValidationError("Variant color cannot exceed 50 characters.")
+
+    if not isinstance(unit, str) or not unit.strip():
+        raise ProductValidationError("Variant unit is required.")
+
+    unit = unit.strip()
+
+    if len(unit) > 30:
+        raise ProductValidationError("Variant unit cannot exceed 30 characters.")
+
+    if product_repository.variant_identity_exists(
+        variant.producto,
+        color,
+        unit,
+        variant.id
+    ):
+        raise ProductValidationError("Variant combination already exists.")
+
+    variant.color = color
+    variant.unidad_medida = unit
+
+    product_repository.save_variant(
+        variant,
+        ["color", "unidad_medida"]
+    )
+
+    return {
+        "id": variant.id,
+        "producto_id": variant.producto_id,
+        "color": variant.color,
+        "unidad_medida": variant.unidad_medida,
+        "cantidad": variant.cantidad,
+        "precio_venta": (
+            str(variant.precio_venta)
+            if variant.precio_venta is not None
+            else None
+        )
+    }
+
+def delete_product(product_id):
+    product = product_repository.get_active_product_by_id(product_id)
+
+    if product is None:
+        raise ProductNotFoundError("Product not found.")
+
+    product.fecha_eliminacion = timezone.now()
+
+    product_repository.save_product(
+        product,
+        ["fecha_eliminacion"]
+    )
+
+def delete_variant(variant_id):
+    variant = product_repository.get_active_variant_by_id(variant_id)
+
+    if variant is None:
+        raise ProductNotFoundError("Variant not found.")
+
+    variant.fecha_eliminacion = timezone.now()
+
+    product_repository.save_variant(
+        variant,
+        ["fecha_eliminacion"]
+    )
