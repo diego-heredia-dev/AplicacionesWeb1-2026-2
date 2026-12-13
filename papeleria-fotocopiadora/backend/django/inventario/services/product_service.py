@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from inventario.repositories import product_repository
-from inventario.exceptions import ProductValidationError
+from inventario.exceptions import ProductNotFoundError, ProductValidationError
 
 
 def validate_product_name(value):
@@ -199,3 +199,36 @@ def create_product(data):
         "variantes": created_variants
     }
 
+def update_product(product_id, data):
+    if not isinstance(data, dict):
+        raise ProductValidationError("Request body must be a JSON object.")
+
+    if not data:
+        raise ProductValidationError("No fields provided for update.")
+
+    allowed_fields = {"nombre"}
+
+    if not set(data).issubset(allowed_fields):
+        raise ProductValidationError("Invalid fields provided.")
+
+    name = validate_product_name(data.get("nombre"))
+
+    product = product_repository.get_active_product_by_id(product_id)
+
+    if product is None:
+        raise ProductNotFoundError("Product not found.")
+
+    if product_repository.product_name_exists(name, product.id):
+        raise ProductValidationError("Product name already exists.")
+
+    product.nombre = name
+
+    product_repository.save_product(
+        product,
+        ["nombre"]
+    )
+
+    return {
+        "id": product.id,
+        "nombre": product.nombre
+    }
