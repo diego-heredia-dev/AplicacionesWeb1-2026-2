@@ -98,3 +98,32 @@ def update_variant(request, variant_id):
         )
 
     return JsonResponse(result, status=200)
+
+@csrf_exempt
+@require_http_methods(["DELETE"])
+@requires_permission("products:delete")
+def delete_product(request, product_id):
+    try:
+        product_service.delete_product(product_id)
+    except ProductNotFoundError as error:
+        return JsonResponse(
+            {"error": str(error)},
+            status=404
+        )
+
+    return JsonResponse({}, status=204)
+
+
+@csrf_exempt
+@require_http_methods(["DELETE"])
+@requires_permission("products:delete")
+def delete_variant(request, variant_id):
+    try:
+        product_service.delete_variant(variant_id)
+    except ProductNotFoundError as error:
+        return JsonResponse(
+            {"error": str(error)},
+            status=404
+        )
+
+    return JsonResponse({}, status=204)
