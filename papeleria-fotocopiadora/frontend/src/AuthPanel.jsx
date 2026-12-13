@@ -14,8 +14,9 @@ function AuthPanel() {
 
   const [tokenMessage, setTokenMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
+  const [tokenPayload, setTokenPayload] = useState(null)
 
-    const iniciarSesion = async () => {
+    const startSession = async () => {
         console.log('Botón de inicio de sesión pulsado')
 
         try {
@@ -34,7 +35,7 @@ function AuthPanel() {
         }
     }
 
-  const cerrarSesion = () => {
+  const closeSession = () => {
     logout({
       logoutParams: {
         returnTo: window.location.origin,
@@ -45,6 +46,7 @@ function AuthPanel() {
   const getAccessToken = async () => {
     setTokenMessage('')
     setErrorMessage('')
+    setTokenPayload(null)
 
     try {
       const token = await getAccessTokenSilently({
@@ -57,6 +59,12 @@ function AuthPanel() {
         throw new Error('Auth0 did not return an Access Token.')
       }
 
+      const payload = token.split('.')[1]
+      const decodedPayload = JSON.parse(
+        atob(payload.replace(/-/g, '+').replace(/_/g, '/')),
+      )
+
+      setTokenPayload(decodedPayload)
       setTokenMessage('Access Token obtained successfully.')
     } catch (error) {
       setErrorMessage(error.message)
@@ -75,7 +83,7 @@ function AuthPanel() {
         <>
           <p>No has iniciado sesión.</p>
 
-          <button type="button" onClick={iniciarSesion}>
+          <button type="button" onClick={startSession}>
             Iniciar sesión con Auth0
           </button>
         </>
@@ -88,14 +96,14 @@ function AuthPanel() {
           <p><strong>Identidad:</strong> {user?.sub}</p>
 
           <div className="auth-panel__actions">
-            <button type="button" onClick={obtenerToken}>
+            <button type="button" onClick={getAccessToken}>
               Obtener Access Token
             </button>
 
-            <button type="button" onClick={cerrarSesion}>
+            <button type="button" onClick={closeSession}>
               Cerrar sesión
             </button>
-          </div>
+          </div>  
         </>
       )}
 
@@ -105,6 +113,12 @@ function AuthPanel() {
 
       {errorMessage && (
         <p className="auth-panel__error">{errorMessage}</p>
+      )}
+
+      {tokenPayload && (
+        <pre>
+          {JSON.stringify(tokenPayload, null, 2)}
+        </pre>
       )}
     </section>
   )
