@@ -1,0 +1,50 @@
+from django.db.models import Prefetch
+
+from inventario.models import Producto, VarianteProducto
+
+
+def get_active_products():
+    return Producto.objects.filter(
+        fecha_eliminacion__isnull=True
+    ).prefetch_related(
+        Prefetch(
+            "variantes",
+            queryset=VarianteProducto.objects.filter(
+                fecha_eliminacion__isnull=True
+            )
+        )
+    )
+
+
+def get_product_by_name(name):
+    return Producto.objects.filter(nombre=name).first()
+
+
+def create_product(name):
+    return Producto.objects.create(nombre=name)
+
+
+def get_variant_by_identity(product, color, unit):
+    return VarianteProducto.objects.filter(
+        producto=product,
+        color=color,
+        unidad_medida=unit
+    ).first()
+
+
+def create_variant(product, color, unit, quantity, sale_price):
+    return VarianteProducto.objects.create(
+        producto=product,
+        color=color,
+        unidad_medida=unit,
+        cantidad=quantity,
+        precio_venta=sale_price
+    )
+
+
+def save_product(product, update_fields):
+    product.save(update_fields=update_fields)
+
+
+def save_variant(variant, update_fields):
+    variant.save(update_fields=update_fields)

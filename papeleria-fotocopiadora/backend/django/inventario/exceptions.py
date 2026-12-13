@@ -1,0 +1,2 @@
+class ProductValidationError(Exception):
+    pass

@@ -1,7 +1,5 @@
 from django.http import JsonResponse
-from django.urls import path
-
-from config.auth0 import requires_authentication
+from django.urls import include, path
 
 
 def health(request):
@@ -10,4 +8,5 @@ def health(request):
 
 urlpatterns = [
     path("api/health", health),
+    path("api/", include("inventario.urls")),
 ]
