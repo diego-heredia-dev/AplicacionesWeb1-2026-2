@@ -51,3 +51,21 @@ def requires_authentication(view_func):
         return view_func(*args, **kwargs)
 
     return wrapper
+
+def requires_permission(permission):
+    def decorator(view_func):
+        @wraps(view_func)
+        @requires_authentication
+        def wrapper(*args, **kwargs):
+            permissions = request.auth0_payload.get("permissions", [])
+
+            if not isinstance(permissions, list) or permission not in permissions:
+                return jsonify({
+                    "error": "Insufficient permissions."
+                }), 403
+
+            return view_func(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
