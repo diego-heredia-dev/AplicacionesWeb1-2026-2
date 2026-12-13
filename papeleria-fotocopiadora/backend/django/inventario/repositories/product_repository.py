@@ -61,3 +61,20 @@ def product_name_exists(name, exclude_id):
     ).exclude(
         id=exclude_id
     ).exists()
+
+def get_active_variant_by_id(variant_id):
+    return VarianteProducto.objects.filter(
+        id=variant_id,
+        fecha_eliminacion__isnull=True,
+        producto__fecha_eliminacion__isnull=True
+    ).first()
+
+
+def variant_identity_exists(product, color, unit, exclude_id):
+    return VarianteProducto.objects.filter(
+        producto=product,
+        color=color,
+        unidad_medida=unit
+    ).exclude(
+        id=exclude_id
+    ).exists()
