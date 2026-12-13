@@ -48,3 +48,16 @@ def save_product(product, update_fields):
 
 def save_variant(variant, update_fields):
     variant.save(update_fields=update_fields)
+
+def get_active_product_by_id(product_id):
+    return Producto.objects.filter(
+        id=product_id,
+        fecha_eliminacion__isnull=True
+    ).first()
+
+def product_name_exists(name, exclude_id):
+    return Producto.objects.filter(
+        nombre=name
+    ).exclude(
+        id=exclude_id
+    ).exists()
