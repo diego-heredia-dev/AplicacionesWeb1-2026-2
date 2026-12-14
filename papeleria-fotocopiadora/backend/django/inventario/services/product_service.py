@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from inventario.repositories import product_repository
 from inventario.exceptions import ProductNotFoundError, ProductValidationError
-
+from historial.services import movement_service
 
 
 def validate_sale_price(value):
@@ -342,4 +342,50 @@ def update_variant_price(variant_id, data):
     return {
         "id": variant.id,
         "sale_price": str(variant.precio_venta) if variant.precio_venta is not None else None
+    }
+
+def update_variant_stock(variant_id, data, user_auth0_sub):
+    if not isinstance(data, dict) or set(data) != {"quantity"}:
+        raise ProductValidationError("Invalid request data.")
+
+    quantity = validate_quantity(data["quantity"])
+
+    if quantity is None:
+        raise ProductValidationError("Quantity cannot be null.")
+
+    with transaction.atomic():
+        variant = product_repository.get_active_variant_by_id_for_update(variant_id)
+
+        if variant is None:
+            raise ProductNotFoundError("Variant not found.")
+
+        previous_quantity = variant.cantidad
+
+        if previous_quantity is None:
+            raise ProductValidationError(
+                "The variant has no initial stock quantity."
+            )
+
+        variation = quantity - previous_quantity
+
+        if variation == 0:
+            return {
+                "id": variant.id,
+                "quantity": quantity
+            }
+
+        variant.cantidad = quantity
+        product_repository.save_variant(variant, ["cantidad"])
+
+        movement_service.register_stock_change(
+            variant=variant,
+            previous_quantity=previous_quantity,
+            variation=variation,
+            resulting_quantity=quantity,
+            user_auth0_sub=user_auth0_sub
+        )
+
+    return {
+        "id": variant.id,
+        "quantity": quantity
     }

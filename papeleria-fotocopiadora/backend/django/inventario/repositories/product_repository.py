@@ -78,3 +78,10 @@ def variant_identity_exists(product, color, unit, exclude_id):
     ).exclude(
         id=exclude_id
     ).exists()
+
+def get_active_variant_by_id_for_update(variant_id):
+    return VarianteProducto.objects.select_for_update().filter(
+        id=variant_id,
+        fecha_eliminacion__isnull=True,
+        producto__fecha_eliminacion__isnull=True
+    ).first()
