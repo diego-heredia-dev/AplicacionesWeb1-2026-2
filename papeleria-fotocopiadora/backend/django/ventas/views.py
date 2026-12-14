@@ -29,3 +29,17 @@ def create_sale(request):
         return JsonResponse({"error": str(error)}, status=404)
 
     return JsonResponse(result, status=201)
+
+@require_http_methods(["GET"])
+@requires_permission("sales:read")
+def get_sales(request):
+    data = sale_service.get_sales()
+    return JsonResponse(data, safe=False)
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def sales_endpoint(request):
+    if request.method == "GET":
+        return get_sales(request)
+
+    return create_sale(request)

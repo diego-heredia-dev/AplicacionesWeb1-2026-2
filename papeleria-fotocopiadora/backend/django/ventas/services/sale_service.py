@@ -114,3 +114,42 @@ def create_sale(data, user_auth0_sub):
         "detalles": created_details,
         "total": str(total)
     }
+
+def get_sales():
+    sales = sale_repository.get_active_sales()
+    result = []
+
+    for sale in sales:
+        details = []
+        total = Decimal("0.00")
+
+        for detail in sale.detalles.all():
+            subtotal = detail.subtotal
+            total += subtotal
+
+            details.append({
+                "id": detail.id,
+                "variante_id": detail.variante_id,
+                "producto": {
+                    "id": detail.variante.producto_id,
+                    "nombre": detail.variante.producto.nombre
+                },
+                "variante": {
+                    "id": detail.variante_id,
+                    "color": detail.variante.color,
+                    "unidad_medida": detail.variante.unidad_medida
+                },
+                "cantidad": detail.cantidad,
+                "precio_unitario": str(detail.precio_unitario),
+                "subtotal": str(subtotal)
+            })
+
+        result.append({
+            "id": sale.id,
+            "fecha": sale.fecha.isoformat(),
+            "usuario_auth0_sub": sale.usuario_auth0_sub,
+            "detalles": details,
+            "total": str(total)
+        })
+
+    return result

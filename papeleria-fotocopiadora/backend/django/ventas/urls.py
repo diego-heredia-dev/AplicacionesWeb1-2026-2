@@ -1,7 +1,7 @@
 from django.urls import path
 
-from ventas.views import create_sale
+from ventas.views import sales_endpoint
 
 urlpatterns = [
-    path("sales/", create_sale, name="create_sale"),
+    path("sales/", sales_endpoint, name="sales"),
 ]
