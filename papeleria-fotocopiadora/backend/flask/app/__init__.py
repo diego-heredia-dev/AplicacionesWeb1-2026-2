@@ -10,6 +10,9 @@ def create_app(config_class=Config):
 
     db.init_app(app)
 
+    from .routes import bp as metrics_bp
+    app.register_blueprint(metrics_bp)
+
     @app.get("/health")
     def health():
         return {"status": "ok"}
