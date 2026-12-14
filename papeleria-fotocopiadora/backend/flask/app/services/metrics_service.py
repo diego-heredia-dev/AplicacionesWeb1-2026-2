@@ -1,7 +1,6 @@
 from decimal import Decimal
 
-from app.repositories.metrics_repository import get_monthly_sales
-
+from app.repositories.metrics_repository import get_monthly_sales, get_best_selling_products
 
 def get_monthly_sales_data(year):
     sales = get_monthly_sales(year)
@@ -26,3 +25,16 @@ def get_monthly_sales_data(year):
         })
 
     return result
+
+
+def get_best_selling_products_data(limit=10):
+    products = get_best_selling_products(limit)
+
+    return [
+        {
+            "product_id": product.producto_id,
+            "product": product.producto,
+            "quantity_sold": product.cantidad_vendida
+        }
+        for product in products
+    ]
