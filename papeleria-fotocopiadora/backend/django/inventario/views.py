@@ -114,3 +114,20 @@ def patch_variant(request, variant_id):
     return JsonResponse(result, status=200)
 
 
+@csrf_exempt
+@require_http_methods(["PATCH"])
+@requires_permission("prices:update")
+def update_variant_price(request, variant_id):
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid JSON body."}, status=400)
+
+    try:
+        result = product_service.update_variant_price(variant_id, data)
+    except ProductValidationError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    except ProductNotFoundError as error:
+        return JsonResponse({"error": str(error)}, status=404)
+
+    return JsonResponse(result, status=200)

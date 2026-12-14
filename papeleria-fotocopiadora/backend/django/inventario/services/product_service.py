@@ -324,3 +324,22 @@ def delete_variant(variant_id):
         variant,
         ["fecha_eliminacion"]
     )
+
+def update_variant_price(variant_id, data):
+    if not isinstance(data, dict) or set(data) != {"sale_price"}:
+        raise ProductValidationError("Invalid request data.")
+
+    variant = product_repository.get_active_variant_by_id(variant_id)
+
+    if variant is None:
+        raise ProductNotFoundError("Variant not found.")
+
+    sale_price = validate_sale_price(data["sale_price"])
+
+    variant.precio_venta = sale_price
+    product_repository.save_variant(variant, ["precio_venta"])
+
+    return {
+        "id": variant.id,
+        "sale_price": str(variant.precio_venta) if variant.precio_venta is not None else None
+    }
