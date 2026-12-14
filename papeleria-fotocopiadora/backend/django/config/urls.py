@@ -9,4 +9,5 @@ def health(request):
 urlpatterns = [
     path("api/health", health),
     path("api/", include("inventario.urls")),
+    path("api/", include("historial.urls")),
 ]

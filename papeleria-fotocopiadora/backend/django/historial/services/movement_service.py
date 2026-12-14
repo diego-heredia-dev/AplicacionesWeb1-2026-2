@@ -17,3 +17,29 @@ def register_stock_change(variant, previous_quantity, variation, resulting_quant
         resulting_quantity=resulting_quantity,
         user_auth0_sub=user_auth0_sub
     )
+
+def get_inventory_movements():
+    movements = movement_repository.get_inventory_movements()
+
+    return [
+        {
+            "id": movement.id,
+            "fecha": movement.fecha.isoformat(),
+            "tipo_operacion": movement.tipo_operacion,
+            "cantidad_anterior": movement.cantidad_anterior,
+            "variacion": movement.variacion,
+            "cantidad_resultante": movement.cantidad_resultante,
+            "usuario_auth0_sub": movement.usuario_auth0_sub,
+            "producto": {
+                "id": movement.variante.producto_id,
+                "nombre": movement.variante.producto.nombre
+            },
+            "variante": {
+                "id": movement.variante_id,
+                "color": movement.variante.color,
+                "unidad_medida": movement.variante.unidad_medida
+            },
+            "venta_id": movement.venta_id
+        }
+        for movement in movements
+    ]
