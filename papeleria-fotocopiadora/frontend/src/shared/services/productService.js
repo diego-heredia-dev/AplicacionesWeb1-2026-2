@@ -24,15 +24,15 @@ export function createProductService(api) {
       return api.django.delete(`/variants/${variantId}/`);
     },
 
-    updateVariantPrice(variantId, precioVenta) {
+    updateVariantPrice(variantId, salePrice) {
       return api.django.patch(`/variants/${variantId}/price/`, {
-        precio_venta: precioVenta,
+        sale_price: salePrice,
       });
     },
 
-    updateVariantStock(variantId, cantidad) {
+    updateVariantStock(variantId, quantity) {
       return api.django.patch(`/variants/${variantId}/stock/`, {
-        cantidad,
+        quantity,
       });
     },
   };
