@@ -2,18 +2,30 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect, useState } from "react";
 import ProtectedRoute from "../../auth/ProtectedRoute";
+import LoginPage from "../../auth/LoginPage";
+import LogoutButton from "../../auth/LogoutButton";
 import { PERMISSIONS } from "../../auth/permissions";
 
 function PlaceholderPage({ title }) {
-  return <main><h1>{title}</h1></main>;
+  return (
+    <main>
+      <h1>{title}</h1>
+      <LogoutButton />
+    </main>
+  );
 }
 
 function UnauthorizedPage() {
-  return <PlaceholderPage title="No tienes permisos para acceder a esta página." />;
+  return (
+    <main>
+      <h1>No tienes permisos para acceder a esta página.</h1>
+      <LogoutButton />
+    </main>
+  );
 }
 
 function LoadingPage() {
-  return <PlaceholderPage title="Cargando..." />;
+  return <main><p>Cargando...</p></main>;
 }
 
 function HomeRedirect() {
@@ -74,6 +86,8 @@ function HomeRedirect() {
 export default function AppRoutes() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.PRODUCTS_CREATE]} />}>
