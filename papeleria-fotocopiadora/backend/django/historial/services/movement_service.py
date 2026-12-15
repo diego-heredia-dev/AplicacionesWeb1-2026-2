@@ -19,8 +19,11 @@ def register_stock_change(variant, previous_quantity, variation,  resulting_quan
         sale=sale
     )
 
-def get_inventory_movements():
-    movements = movement_repository.get_inventory_movements()
+def get_inventory_movements(start_date, end_date):
+    movements = movement_repository.get_inventory_movements(
+        start_date,
+        end_date
+    )
 
     return [
         {
