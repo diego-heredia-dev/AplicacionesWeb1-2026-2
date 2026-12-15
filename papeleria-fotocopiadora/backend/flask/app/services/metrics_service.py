@@ -27,8 +27,8 @@ def get_monthly_sales_data(year):
     return result
 
 
-def get_best_selling_products_data(limit=10):
-    products = get_best_selling_products(limit)
+def get_best_selling_products_data(year, month=None, limit=10):
+    products = get_best_selling_products(year, month, limit)
 
     return [
         {
