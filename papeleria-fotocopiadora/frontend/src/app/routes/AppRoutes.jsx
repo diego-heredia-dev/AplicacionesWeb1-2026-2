@@ -5,6 +5,8 @@ import ProtectedRoute from "../../auth/ProtectedRoute";
 import LoginPage from "../../auth/LoginPage";
 import LogoutButton from "../../auth/LogoutButton";
 import { PERMISSIONS } from "../../auth/permissions";
+import AdminLayout from "../../features/administration/layout/AdminLayout";
+import ProductsPage from "../../features/administration/products/pages/ProductsPage";
 
 function PlaceholderPage({ title }) {
   return (
@@ -91,10 +93,12 @@ export default function AppRoutes() {
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.PRODUCTS_CREATE]} />}>
-        <Route
-          path="/administracion/productos"
-          element={<PlaceholderPage title="Administración - Productos" />}
-        />
+        <Route element={<AdminLayout />}>
+          <Route
+            path="/administracion/productos"
+            element={<ProductsPage />}
+          />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SALES_READ]} />}>

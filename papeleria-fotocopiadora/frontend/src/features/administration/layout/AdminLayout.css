@@ -1,0 +1,45 @@
+.admin-layout {
+  min-height: 100vh;
+  background: #f5f5f5;
+  color: #222;
+  text-align: left;
+}
+
+.admin-layout__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+
+.admin-layout__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.admin-layout__navigation {
+  display: flex;
+  gap: 24px;
+  padding: 12px 32px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+
+.admin-layout__link {
+  color: #444;
+  text-decoration: none;
+}
+
+.admin-layout__link--active {
+  color: #155eef;
+  font-weight: 600;
+}
+
+.admin-layout__content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
