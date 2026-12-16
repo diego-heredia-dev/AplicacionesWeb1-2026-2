@@ -11,6 +11,7 @@ import InventoryHistoryPage from "../../features/administration/history/pages/In
 import SalesPage from "../../features/administration/sales/pages/SalesPage";
 import StoreLayout from "../../features/store/layout/StoreLayout";
 import StorePage from "../../features/store/pages/StorePage";
+import MetricsPage from "../../features/store/pages/MetricsPage";
 
 function PlaceholderPage({ title }) {
   return (
@@ -138,11 +139,19 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.METRICS_READ]} />}>
-        <Route
-          path="/tienda/metricas"
-          element={<PlaceholderPage title="Tienda - Métricas" />}
-        />
+      <Route
+        element={
+          <ProtectedRoute
+            requiredPermissions={[PERMISSIONS.METRICS_READ]}
+          />
+        }
+      >
+        <Route element={<StoreLayout />}>
+          <Route
+            path="/tienda/metricas"
+            element={<MetricsPage />}
+          />
+        </Route>
       </Route>
 
       <Route path="/" element={<HomeRedirect />} />
