@@ -88,6 +88,18 @@ export default function AdminLayout() {
           </NavLink>
         )}
 
+        {permissions?.includes(PERMISSIONS.PRODUCTS_READ) &&
+          permissions?.includes(PERMISSIONS.SALES_CREATE) && (
+            <NavLink
+              to="/tienda"
+              className={({ isActive }) =>
+                `admin-layout__link ${isActive ? "admin-layout__link--active" : ""}`
+              }
+            >
+              Catálogo
+            </NavLink>
+          )}
+
         {permissions?.includes(PERMISSIONS.METRICS_READ) && (
           <NavLink
             to="/tienda/metricas"

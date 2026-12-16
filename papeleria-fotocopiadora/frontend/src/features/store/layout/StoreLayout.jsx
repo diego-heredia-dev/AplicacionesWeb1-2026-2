@@ -43,12 +43,25 @@ export default function StoreLayout() {
     };
   }, [getAccessTokenSilently]);
 
+  const canAccessProducts = permissions?.includes(
+    PERMISSIONS.PRODUCTS_CREATE,
+  );
+
+  const canAccessSales = permissions?.includes(
+    PERMISSIONS.SALES_READ,
+  );
+
+  const canAccessHistory = permissions?.includes(
+    PERMISSIONS.INVENTORY_HISTORY_READ,
+  );
+
   const canAccessCatalog =
     permissions?.includes(PERMISSIONS.PRODUCTS_READ) &&
     permissions?.includes(PERMISSIONS.SALES_CREATE);
 
-  const canAccessMetrics =
-    permissions?.includes(PERMISSIONS.METRICS_READ);
+  const canAccessMetrics = permissions?.includes(
+    PERMISSIONS.METRICS_READ,
+  );
 
   return (
     <div className="store-layout">
@@ -57,13 +70,43 @@ export default function StoreLayout() {
           Papelería-Fotocopiadora Ticona
         </h1>
 
-        <div className="store-layout__actions">
-          <span className="store-layout__label">Tienda</span>
-          <LogoutButton />
-        </div>
+        <LogoutButton />
       </header>
 
       <nav className="store-layout__navigation">
+        {canAccessProducts && (
+          <NavLink
+            to="/administracion/productos"
+            className={({ isActive }) =>
+              `store-layout__link ${isActive ? "store-layout__link--active" : ""}`
+            }
+          >
+            Productos
+          </NavLink>
+        )}
+
+        {canAccessSales && (
+          <NavLink
+            to="/administracion/ventas"
+            className={({ isActive }) =>
+              `store-layout__link ${isActive ? "store-layout__link--active" : ""}`
+            }
+          >
+            Ventas
+          </NavLink>
+        )}
+
+        {canAccessHistory && (
+          <NavLink
+            to="/administracion/historial"
+            className={({ isActive }) =>
+              `store-layout__link ${isActive ? "store-layout__link--active" : ""}`
+            }
+          >
+            Historial
+          </NavLink>
+        )}
+
         {canAccessCatalog && (
           <NavLink
             to="/tienda"
