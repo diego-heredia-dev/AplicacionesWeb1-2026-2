@@ -3,6 +3,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink, Outlet } from "react-router-dom";
 import LogoutButton from "../../../auth/LogoutButton";
 import { PERMISSIONS } from "../../../auth/permissions";
+import { getStoreUrl } from "../../../app/domainNavigation";
 import "./AdminLayout.css";
 
 function getTokenPermissions(token) {
@@ -90,25 +91,21 @@ export default function AdminLayout() {
 
         {permissions?.includes(PERMISSIONS.PRODUCTS_READ) &&
           permissions?.includes(PERMISSIONS.SALES_CREATE) && (
-            <NavLink
-              to="/tienda"
-              className={({ isActive }) =>
-                `admin-layout__link ${isActive ? "admin-layout__link--active" : ""}`
-              }
+            <a
+              href={getStoreUrl("/tienda")}
+              className="admin-layout__link"
             >
               Catálogo
-            </NavLink>
+            </a>
           )}
 
         {permissions?.includes(PERMISSIONS.METRICS_READ) && (
-          <NavLink
-            to="/tienda/metricas"
-            className={({ isActive }) =>
-              `admin-layout__link ${isActive ? "admin-layout__link--active" : ""}`
-            }
+          <a
+            href={getStoreUrl("/tienda/metricas")}
+            className="admin-layout__link"
           >
             Métricas
-          </NavLink>
+          </a>
         )}
       </nav>
 

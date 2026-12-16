@@ -3,7 +3,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink, Outlet } from "react-router-dom";
 import LogoutButton from "../../../auth/LogoutButton";
 import { PERMISSIONS } from "../../../auth/permissions";
+import { getAdminUrl } from "../../../app/domainNavigation";
 import "./StoreLayout.css";
+
 
 function getTokenPermissions(token) {
   const payload = token.split(".")[1];
@@ -75,36 +77,30 @@ export default function StoreLayout() {
 
       <nav className="store-layout__navigation">
         {canAccessProducts && (
-          <NavLink
-            to="/administracion/productos"
-            className={({ isActive }) =>
-              `store-layout__link ${isActive ? "store-layout__link--active" : ""}`
-            }
+          <a
+            href={getAdminUrl("/administracion/productos")}
+            className="store-layout__link"
           >
             Productos
-          </NavLink>
+          </a>
         )}
 
         {canAccessSales && (
-          <NavLink
-            to="/administracion/ventas"
-            className={({ isActive }) =>
-              `store-layout__link ${isActive ? "store-layout__link--active" : ""}`
-            }
+          <a
+            href={getAdminUrl("/administracion/ventas")}
+            className="store-layout__link"
           >
             Ventas
-          </NavLink>
+          </a>
         )}
 
         {canAccessHistory && (
-          <NavLink
-            to="/administracion/historial"
-            className={({ isActive }) =>
-              `store-layout__link ${isActive ? "store-layout__link--active" : ""}`
-            }
+          <a
+            href={getAdminUrl("/administracion/historial")}
+            className="store-layout__link"
           >
             Historial
-          </NavLink>
+          </a>
         )}
 
         {canAccessCatalog && (
