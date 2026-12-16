@@ -13,14 +13,6 @@ import StoreLayout from "../../features/store/layout/StoreLayout";
 import StorePage from "../../features/store/pages/StorePage";
 import MetricsPage from "../../features/store/pages/MetricsPage";
 
-function PlaceholderPage({ title }) {
-  return (
-    <main>
-      <h1>{title}</h1>
-      <LogoutButton />
-    </main>
-  );
-}
 
 function UnauthorizedPage() {
   return (
