@@ -1,7 +1,7 @@
 from historial.models import MovimientoInventario
 from historial.repositories import movement_repository
 
-def register_stock_change(variant, previous_quantity, variation,  resulting_quantity, user_auth0_sub, operation_type=None, sale=None):
+def register_stock_change(variant, previous_quantity, variation, resulting_quantity, user_auth0_sub, user_email, operation_type=None, sale=None):
     if operation_type is None:
         operation_type = (
             MovimientoInventario.TipoOperacion.ENTRADA
@@ -16,6 +16,7 @@ def register_stock_change(variant, previous_quantity, variation,  resulting_quan
         variation=variation,
         resulting_quantity=resulting_quantity,
         user_auth0_sub=user_auth0_sub,
+        user_email=user_email,
         sale=sale
     )
 
@@ -34,6 +35,7 @@ def get_inventory_movements(start_date, end_date):
             "variacion": movement.variacion,
             "cantidad_resultante": movement.cantidad_resultante,
             "usuario_auth0_sub": movement.usuario_auth0_sub,
+            "usuario_email": movement.usuario_email,
             "producto": {
                 "id": movement.variante.producto_id,
                 "nombre": movement.variante.producto.nombre
@@ -48,12 +50,13 @@ def get_inventory_movements(start_date, end_date):
         for movement in movements
     ]
 
-def register_stock_initialization(variant, quantity, user_auth0_sub):
+def register_stock_initialization(variant,quantity,user_auth0_sub,user_email):
     return register_stock_change(
         variant=variant,
         previous_quantity=None,
         variation=None,
         resulting_quantity=quantity,
         user_auth0_sub=user_auth0_sub,
+        user_email=user_email,
         operation_type=MovimientoInventario.TipoOperacion.INICIALIZACION
     )

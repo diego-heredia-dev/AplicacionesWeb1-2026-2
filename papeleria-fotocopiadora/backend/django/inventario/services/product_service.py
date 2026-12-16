@@ -344,7 +344,7 @@ def update_variant_price(variant_id, data):
         "sale_price": str(variant.precio_venta) if variant.precio_venta is not None else None
     }
 
-def update_variant_stock(variant_id, data, user_auth0_sub):
+def update_variant_stock(variant_id,data,user_auth0_sub,user_email):
     if not isinstance(data, dict) or set(data) != {"quantity"}:
         raise ProductValidationError("Invalid request data.")
 
@@ -377,7 +377,8 @@ def update_variant_stock(variant_id, data, user_auth0_sub):
             movement_service.register_stock_initialization(
                 variant=variant,
                 quantity=quantity,
-                user_auth0_sub=user_auth0_sub
+                user_auth0_sub=user_auth0_sub,
+                user_email=user_email
             )
         else:
             movement_service.register_stock_change(
@@ -385,7 +386,8 @@ def update_variant_stock(variant_id, data, user_auth0_sub):
                 previous_quantity=previous_quantity,
                 variation=variation,
                 resulting_quantity=quantity,
-                user_auth0_sub=user_auth0_sub
+                user_auth0_sub=user_auth0_sub,
+                user_email=user_email
             )
 
     return {
@@ -393,7 +395,7 @@ def update_variant_stock(variant_id, data, user_auth0_sub):
         "quantity": quantity
     }
 
-def add_variant(product_id, data, user_auth0_sub):
+def add_variant(product_id,data,user_auth0_sub,user_email):
     if not isinstance(data, dict):
         raise ProductValidationError("Request body must be a JSON object.")
 
@@ -459,7 +461,8 @@ def add_variant(product_id, data, user_auth0_sub):
                 movement_service.register_stock_initialization(
                     variant=variant,
                     quantity=variant.cantidad,
-                    user_auth0_sub=user_auth0_sub
+                    user_auth0_sub=user_auth0_sub,
+                    user_email=user_email
                 )
             elif variant.cantidad != previous_quantity:
                 variation = variant.cantidad - previous_quantity
@@ -469,7 +472,8 @@ def add_variant(product_id, data, user_auth0_sub):
                     previous_quantity=previous_quantity,
                     variation=variation,
                     resulting_quantity=variant.cantidad,
-                    user_auth0_sub=user_auth0_sub
+                    user_auth0_sub=user_auth0_sub,
+                    user_email=user_email
                 )
 
     return {

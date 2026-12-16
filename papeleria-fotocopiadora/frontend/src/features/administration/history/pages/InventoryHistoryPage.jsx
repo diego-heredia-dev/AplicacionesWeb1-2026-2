@@ -207,7 +207,7 @@ export default function InventoryHistoryPage() {
                 <th>Variación</th>
                 <th>Cant. resultante</th>
                 <th>Venta</th>
-                <th>Usuario</th>
+                <th>Correo del usuario</th>
               </tr>
             </thead>
 
@@ -245,11 +245,8 @@ export default function InventoryHistoryPage() {
                       : "—"}
                   </td>
 
-                  <td
-                    className="inventory-history-page__user"
-                    title={movement.usuario_auth0_sub}
-                  >
-                    {movement.usuario_auth0_sub}
+                  <td className="inventory-history-page__user">
+                    {movement.usuario_email || "No disponible"}
                   </td>
                 </tr>
               ))}

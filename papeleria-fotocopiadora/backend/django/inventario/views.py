@@ -4,9 +4,10 @@ from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from config.auth0 import requires_permission
+from config.auth0 import AUTH0_EMAIL_CLAIM, requires_permission
 from inventario.exceptions import ProductNotFoundError, ProductValidationError
 from inventario.services import product_service
+
 
 
 @requires_permission("products:read")
@@ -145,7 +146,8 @@ def update_variant_stock(request, variant_id):
         result = product_service.update_variant_stock(
             variant_id,
             data,
-            request.auth0_payload["sub"]
+            request.auth0_payload["sub"],
+            request.auth0_payload.get(AUTH0_EMAIL_CLAIM)
         )
     except ProductValidationError as error:
         return JsonResponse({"error": str(error)}, status=400)
@@ -171,7 +173,8 @@ def add_variant(request, product_id):
         result = product_service.add_variant(
             product_id,
             data,
-            request.auth0_payload["sub"]
+            request.auth0_payload["sub"],
+            request.auth0_payload.get(AUTH0_EMAIL_CLAIM)
         )
     except ProductValidationError as error:
         return JsonResponse({"error": str(error)}, status=400)

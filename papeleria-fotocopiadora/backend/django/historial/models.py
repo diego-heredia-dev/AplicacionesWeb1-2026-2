@@ -25,7 +25,12 @@ class MovimientoInventario(models.Model):
     cantidad_resultante = models.PositiveIntegerField()
     fecha = models.DateTimeField(auto_now_add=True)
     usuario_auth0_sub = models.CharField(max_length=255)
-
+    usuario_email = models.EmailField(
+        max_length=254,
+        null=True,
+        blank=True
+    )
+    
     venta = models.ForeignKey(
         'ventas.Venta',
         on_delete=models.PROTECT,

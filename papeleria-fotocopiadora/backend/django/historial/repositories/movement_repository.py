@@ -5,7 +5,7 @@ from django.utils import timezone
 from historial.models import MovimientoInventario
 
 
-def create_movement(variant, operation_type, previous_quantity, variation, resulting_quantity, user_auth0_sub, sale=None):
+def create_movement(variant, operation_type, previous_quantity, variation, resulting_quantity, user_auth0_sub, user_email, sale=None):
     return MovimientoInventario.objects.create(
         variante=variant,
         tipo_operacion=operation_type,
@@ -13,6 +13,7 @@ def create_movement(variant, operation_type, previous_quantity, variation, resul
         variacion=variation,
         cantidad_resultante=resulting_quantity,
         usuario_auth0_sub=user_auth0_sub,
+        usuario_email=user_email,
         venta=sale
     )
 

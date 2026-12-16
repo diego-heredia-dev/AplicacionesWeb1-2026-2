@@ -6,9 +6,10 @@ from django.utils import timezone
 from ventas.models import Venta, DetalleVenta
 
 
-def create_sale(user_auth0_sub):
+def create_sale(user_auth0_sub, user_email):
     return Venta.objects.create(
-        usuario_auth0_sub=user_auth0_sub
+        usuario_auth0_sub=user_auth0_sub,
+        usuario_email=user_email
     )
 
 

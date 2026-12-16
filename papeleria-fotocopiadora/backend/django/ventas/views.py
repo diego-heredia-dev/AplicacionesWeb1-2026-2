@@ -5,7 +5,7 @@ from django.utils.dateparse import parse_date
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from config.auth0 import requires_permission
+from config.auth0 import AUTH0_EMAIL_CLAIM, requires_permission
 from ventas.exceptions import SaleValidationError, SaleVariantNotFoundError
 from ventas.services import sale_service
 
@@ -22,7 +22,8 @@ def create_sale(request):
     try:
         result = sale_service.create_sale(
             data,
-            request.auth0_payload["sub"]
+            request.auth0_payload["sub"],
+            request.auth0_payload.get(AUTH0_EMAIL_CLAIM)
         )
     except SaleValidationError as error:
         return JsonResponse({"error": str(error)}, status=400)

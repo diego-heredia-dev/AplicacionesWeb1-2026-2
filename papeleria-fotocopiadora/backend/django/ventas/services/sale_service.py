@@ -9,7 +9,7 @@ from ventas.exceptions import SaleValidationError, SaleVariantNotFoundError
 from ventas.repositories import sale_repository
 
 
-def create_sale(data, user_auth0_sub):
+def create_sale(data, user_auth0_sub, user_email):
     if not isinstance(data, dict) or set(data) != {"detalles"}:
         raise SaleValidationError("Invalid request data.")
 
@@ -48,7 +48,7 @@ def create_sale(data, user_auth0_sub):
         if len(variants) != len(variant_ids):
             raise SaleVariantNotFoundError("One or more variants were not found.")
 
-        sale = sale_repository.create_sale(user_auth0_sub)
+        sale = sale_repository.create_sale(user_auth0_sub, user_email)
         total = Decimal("0.00")
         created_details = []
 
@@ -92,6 +92,7 @@ def create_sale(data, user_auth0_sub):
                 variation=variation,
                 resulting_quantity=resulting_quantity,
                 user_auth0_sub=user_auth0_sub,
+                user_email=user_email,
                 operation_type=MovimientoInventario.TipoOperacion.VENTA,
                 sale=sale
             )
@@ -152,6 +153,7 @@ def get_sales(start_date, end_date):
             "id": sale.id,
             "fecha": sale.fecha.isoformat(),
             "usuario_auth0_sub": sale.usuario_auth0_sub,
+            "usuario_email": sale.usuario_email,
             "detalles": details,
             "total": str(total)
         })

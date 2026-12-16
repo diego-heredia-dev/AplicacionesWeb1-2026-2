@@ -11,6 +11,7 @@ from jwt.exceptions import PyJWTError
 
 AUTH0_DOMAIN = os.environ["AUTH0_DOMAIN"]
 AUTH0_AUDIENCE = os.environ["AUTH0_AUDIENCE"]
+AUTH0_EMAIL_CLAIM = "https://papeleria-fotocopiadora-ticona/email"
 
 AUTH0_ISSUER = f"https://{AUTH0_DOMAIN}/"
 AUTH0_JWKS_URL = f"https://{AUTH0_DOMAIN}/.well-known/jwks.json"

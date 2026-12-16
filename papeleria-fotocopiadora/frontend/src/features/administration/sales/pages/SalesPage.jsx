@@ -250,13 +250,10 @@ export default function SalesPage() {
               </div>
 
               <footer className="sales-page__card-footer">
-                <span>Usuario (Auth0)</span>
+                <span>Registrada por</span>
 
-                <span
-                  className="sales-page__user"
-                  title={sale.usuario_auth0_sub}
-                >
-                  {sale.usuario_auth0_sub}
+                <span className="sales-page__user">
+                  {sale.usuario_email || "No disponible"}
                 </span>
               </footer>
             </article>

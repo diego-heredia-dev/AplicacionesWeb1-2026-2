@@ -5,6 +5,11 @@ from django.db.models import Q
 class Venta(models.Model):
     fecha = models.DateTimeField(auto_now_add=True)
     usuario_auth0_sub = models.CharField(max_length=255)
+    usuario_email = models.EmailField(
+        max_length=254,
+        null=True,
+        blank=True
+    )
     fecha_eliminacion = models.DateTimeField(null=True, blank=True)
 
     class Meta:
