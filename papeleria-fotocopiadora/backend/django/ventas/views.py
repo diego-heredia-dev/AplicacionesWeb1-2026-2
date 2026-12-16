@@ -1,6 +1,7 @@
 import json
 
 from django.http import JsonResponse
+from django.utils.dateparse import parse_date
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
@@ -30,11 +31,29 @@ def create_sale(request):
 
     return JsonResponse(result, status=201)
 
+
 @require_http_methods(["GET"])
 @requires_permission("sales:read")
 def get_sales(request):
-    data = sale_service.get_sales()
+    start_date = parse_date(request.GET.get("start_date", ""))
+    end_date = parse_date(request.GET.get("end_date", ""))
+
+    if start_date is None or end_date is None:
+        return JsonResponse(
+            {"error": "Valid start_date and end_date parameters are required."},
+            status=400
+        )
+
+    if start_date > end_date:
+        return JsonResponse(
+            {"error": "start_date cannot be later than end_date."},
+            status=400
+        )
+
+    data = sale_service.get_sales(start_date, end_date)
+
     return JsonResponse(data, safe=False)
+
 
 @csrf_exempt
 @require_http_methods(["GET", "POST"])

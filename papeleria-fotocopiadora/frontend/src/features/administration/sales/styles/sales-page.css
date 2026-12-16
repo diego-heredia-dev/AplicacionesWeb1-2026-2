@@ -25,6 +25,41 @@
   font-size: 14px;
 }
 
+.sales-page__filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e4e7ec;
+  border-radius: 6px;
+}
+
+.sales-page__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sales-page__input {
+  min-width: 190px;
+  padding: 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1f2937;
+  font: inherit;
+}
+
+.sales-page__input:focus {
+  outline: 2px solid #84adff;
+  border-color: #155eef;
+}
+
 .sales-page__button {
   padding: 10px 16px;
   border: 1px solid #d0d5dd;
@@ -174,5 +209,14 @@
 
   .sales-page__total {
     align-items: flex-start;
+  }
+
+  .sales-page__filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sales-page__input {
+    width: 100%;
   }
 }

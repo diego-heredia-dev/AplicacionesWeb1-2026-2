@@ -1,7 +1,12 @@
 export function createSalesService(api) {
   return {
-    getSales() {
-      return api.django.get("/sales/");
+    getSales(startDate, endDate) {
+      const params = new URLSearchParams({
+        start_date: startDate,
+        end_date: endDate,
+      });
+
+      return api.django.get(`/sales/?${params.toString()}`);
     },
 
     createSale(detalles) {

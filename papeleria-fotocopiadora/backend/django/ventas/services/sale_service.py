@@ -115,8 +115,12 @@ def create_sale(data, user_auth0_sub):
         "total": str(total)
     }
 
-def get_sales():
-    sales = sale_repository.get_active_sales()
+def get_sales(start_date, end_date):
+    sales = sale_repository.get_active_sales(
+        start_date,
+        end_date
+    )
+
     result = []
 
     for sale in sales:
