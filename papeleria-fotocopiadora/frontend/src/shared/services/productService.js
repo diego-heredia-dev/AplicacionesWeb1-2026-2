@@ -35,5 +35,9 @@ export function createProductService(api) {
         quantity,
       });
     },
+
+    addVariant(productId, variant) {
+      return api.django.post(`/products/${productId}/variants/`, variant);
+    },
   };
 }

@@ -97,3 +97,9 @@ def get_active_variants_by_ids_for_update(variant_ids):
         )
         .order_by("id")
     )
+
+def get_active_product_by_id_for_update(product_id):
+    return Producto.objects.select_for_update().filter(
+        id=product_id,
+        fecha_eliminacion__isnull=True
+    ).first()

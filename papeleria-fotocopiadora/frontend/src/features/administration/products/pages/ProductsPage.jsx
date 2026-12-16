@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServices } from "../../../../shared/services/useServices";
 import ProductForm from "../components/ProductForm";
+import VariantForm from "../components/VariantForm";
 import "../styles/products-page.css";
+
 
 export default function ProductsPage() {
   const { productService } = useServices();
@@ -13,6 +15,7 @@ export default function ProductsPage() {
   const [error, setError] = useState("");
   const [formProduct, setFormProduct] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [variantProduct, setVariantProduct] = useState(null);
 
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
@@ -29,8 +32,29 @@ export default function ProductsPage() {
   }, [productService]);
 
   useEffect(() => {
-    loadProducts();
-  }, [loadProducts]);
+    let isActive = true;
+
+    productService.getProducts()
+      .then((data) => {
+        if (isActive) {
+          setProducts(data);
+        }
+      })
+      .catch((requestError) => {
+        if (isActive) {
+          setError(requestError.message);
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [productService]);
 
   const filteredProducts = products.filter((product) =>
     product.nombre.toLowerCase().includes(search.toLowerCase()),
@@ -42,6 +66,18 @@ export default function ProductsPage() {
     try {
       await productService.createProduct(data);
       setIsCreating(false);
+      await loadProducts();
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleAddVariant(data) {
+    setIsSaving(true);
+
+    try {
+      await productService.addVariant(variantProduct.id, data);
+      setVariantProduct(null);
       await loadProducts();
     } finally {
       setIsSaving(false);
@@ -121,16 +157,9 @@ export default function ProductsPage() {
   }
 
   async function handleUpdateStock(variant) {
-    if (variant.cantidad === null) {
-      setError(
-        "Esta variante no tiene existencias iniciales. El backend no permite actualizar su stock hasta que exista una cantidad inicial.",
-      );
-      return;
-    }
-
     const quantity = window.prompt(
       "Nueva cantidad de existencias:",
-      variant.cantidad,
+      variant.cantidad ?? "",
     );
 
     if (quantity === null) return;
@@ -215,6 +244,13 @@ export default function ProductsPage() {
                 <div className="products-page__actions">
                   <button
                     className="products-page__button"
+                    onClick={() => setVariantProduct(product)}
+                  >
+                    Agregar variante
+                  </button>
+
+                  <button
+                    className="products-page__button"
                     onClick={() => setFormProduct(product)}
                   >
                     Editar
@@ -268,10 +304,7 @@ export default function ProductsPage() {
                               Precio
                             </button>
 
-                            <button
-                              onClick={() => handleUpdateStock(variant)}
-                              disabled={variant.cantidad === null}
-                            >
+                            <button onClick={() => handleUpdateStock(variant)}>
                               Existencias
                             </button>
 
@@ -293,22 +326,31 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {(isCreating || formProduct) && (
+      {(isCreating || formProduct || variantProduct) && (
         <div className="products-page__modal-overlay">
           <div className="products-page__modal">
-            <ProductForm
-              product={formProduct}
-              onSubmit={
-                isCreating
-                  ? handleCreateProduct
-                  : handleUpdateProduct
-              }
-              onCancel={() => {
-                setIsCreating(false);
-                setFormProduct(null);
-              }}
-              isSaving={isSaving}
-            />
+            {variantProduct ? (
+              <VariantForm
+                product={variantProduct}
+                onSubmit={handleAddVariant}
+                onCancel={() => setVariantProduct(null)}
+                isSaving={isSaving}
+              />
+            ) : (
+              <ProductForm
+                product={formProduct}
+                onSubmit={
+                  isCreating
+                    ? handleCreateProduct
+                    : handleUpdateProduct
+                }
+                onCancel={() => {
+                  setIsCreating(false);
+                  setFormProduct(null);
+                }}
+                isSaving={isSaving}
+              />
+            )}
           </div>
         </div>
       )}

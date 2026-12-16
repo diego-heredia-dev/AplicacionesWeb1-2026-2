@@ -9,6 +9,7 @@ class MovimientoInventario(models.Model):
         AJUSTE = 'ajuste', 'Ajuste'
         VENTA = 'venta', 'Venta'
         REVERSIÓN_VENTA = 'reversion_venta', 'Reversión de venta'
+        INICIALIZACION = 'inicializacion', 'Inicialización'
     
     variante = models.ForeignKey(
         'inventario.VarianteProducto',
@@ -19,8 +20,8 @@ class MovimientoInventario(models.Model):
         max_length=20,
         choices=TipoOperacion.choices
     )
-    cantidad_anterior = models.PositiveIntegerField()
-    variacion = models.IntegerField()
+    cantidad_anterior = models.PositiveIntegerField(null=True, blank=True)
+    variacion = models.IntegerField(null=True, blank=True)
     cantidad_resultante = models.PositiveIntegerField()
     fecha = models.DateTimeField(auto_now_add=True)
     usuario_auth0_sub = models.CharField(max_length=255)
@@ -48,7 +49,20 @@ class MovimientoInventario(models.Model):
         ]
         constraints = [
             models.CheckConstraint(
-                condition=Q(cantidad_resultante=F('cantidad_anterior') + F('variacion')),
+                condition=(
+                    Q(
+                        tipo_operacion='inicializacion',
+                        cantidad_anterior__isnull=True,
+                        variacion__isnull=True
+                    )
+                    |
+                    (
+                        ~Q(tipo_operacion='inicializacion')
+                        & Q(cantidad_anterior__isnull=False)
+                        & Q(variacion__isnull=False)
+                        & Q(cantidad_resultante=F('cantidad_anterior') + F('variacion'))
+                    )
+                ),
                 name='ck_mov_cantidad_resultante'
             ),
         ]

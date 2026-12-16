@@ -47,3 +47,13 @@ def get_inventory_movements(start_date, end_date):
         }
         for movement in movements
     ]
+
+def register_stock_initialization(variant, quantity, user_auth0_sub):
+    return register_stock_change(
+        variant=variant,
+        previous_quantity=None,
+        variation=None,
+        resulting_quantity=quantity,
+        user_auth0_sub=user_auth0_sub,
+        operation_type=MovimientoInventario.TipoOperacion.INICIALIZACION
+    )

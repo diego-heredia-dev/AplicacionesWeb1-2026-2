@@ -361,31 +361,126 @@ def update_variant_stock(variant_id, data, user_auth0_sub):
 
         previous_quantity = variant.cantidad
 
-        if previous_quantity is None:
-            raise ProductValidationError(
-                "The variant has no initial stock quantity."
-            )
+        if previous_quantity is not None:
+            variation = quantity - previous_quantity
 
-        variation = quantity - previous_quantity
-
-        if variation == 0:
-            return {
-                "id": variant.id,
-                "quantity": quantity
-            }
+            if variation == 0:
+                return {
+                    "id": variant.id,
+                    "quantity": quantity
+                }
 
         variant.cantidad = quantity
         product_repository.save_variant(variant, ["cantidad"])
 
-        movement_service.register_stock_change(
-            variant=variant,
-            previous_quantity=previous_quantity,
-            variation=variation,
-            resulting_quantity=quantity,
-            user_auth0_sub=user_auth0_sub
-        )
+        if previous_quantity is None:
+            movement_service.register_stock_initialization(
+                variant=variant,
+                quantity=quantity,
+                user_auth0_sub=user_auth0_sub
+            )
+        else:
+            movement_service.register_stock_change(
+                variant=variant,
+                previous_quantity=previous_quantity,
+                variation=variation,
+                resulting_quantity=quantity,
+                user_auth0_sub=user_auth0_sub
+            )
 
     return {
         "id": variant.id,
         "quantity": quantity
+    }
+
+def add_variant(product_id, data, user_auth0_sub):
+    if not isinstance(data, dict):
+        raise ProductValidationError("Request body must be a JSON object.")
+
+    allowed_fields = {
+        "color",
+        "unidad_medida",
+        "cantidad",
+        "precio_venta"
+    }
+
+    if not set(data).issubset(allowed_fields):
+        raise ProductValidationError("Invalid fields provided.")
+
+    variant_data = validate_variants([data])[0]
+
+    with transaction.atomic():
+        product = product_repository.get_active_product_by_id_for_update(
+            product_id
+        )
+
+        if product is None:
+            raise ProductNotFoundError("Product not found.")
+
+        variant = product_repository.get_variant_by_identity(
+            product,
+            variant_data["color"],
+            variant_data["unidad_medida"]
+        )
+
+        if variant is not None and variant.fecha_eliminacion is None:
+            raise ProductValidationError("Variant already exists.")
+
+        if variant is None:
+            previous_quantity = None
+
+            variant = product_repository.create_variant(
+                product,
+                variant_data["color"],
+                variant_data["unidad_medida"],
+                variant_data["cantidad"],
+                variant_data["precio_venta"]
+            )
+        else:
+            previous_quantity = variant.cantidad
+
+            variant.fecha_eliminacion = None
+
+            if previous_quantity is not None and variant_data["cantidad"] is None:
+                new_quantity = previous_quantity
+            else:
+                new_quantity = variant_data["cantidad"]
+
+            variant.cantidad = new_quantity
+            variant.precio_venta = variant_data["precio_venta"]
+
+            product_repository.save_variant(
+                variant,
+                ["fecha_eliminacion", "cantidad", "precio_venta"]
+            )
+
+        if variant.cantidad is not None:
+            if previous_quantity is None:
+                movement_service.register_stock_initialization(
+                    variant=variant,
+                    quantity=variant.cantidad,
+                    user_auth0_sub=user_auth0_sub
+                )
+            elif variant.cantidad != previous_quantity:
+                variation = variant.cantidad - previous_quantity
+
+                movement_service.register_stock_change(
+                    variant=variant,
+                    previous_quantity=previous_quantity,
+                    variation=variation,
+                    resulting_quantity=variant.cantidad,
+                    user_auth0_sub=user_auth0_sub
+                )
+
+    return {
+        "id": variant.id,
+        "producto_id": product.id,
+        "color": variant.color,
+        "unidad_medida": variant.unidad_medida,
+        "cantidad": variant.cantidad,
+        "precio_venta": (
+            str(variant.precio_venta)
+            if variant.precio_venta is not None
+            else None
+        )
     }
