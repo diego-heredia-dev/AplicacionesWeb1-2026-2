@@ -50,11 +50,11 @@ services:
     build:
       context: ./backend/flask
     environment:
-      FLASK_DB_NAME: ${FLASK_DB_NAME}
-      FLASK_DB_USER: ${FLASK_DB_USER}
-      FLASK_DB_PASSWORD: ${FLASK_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       DB_HOST: db
-      DB_PORT: 5432
+      DB_PORT: ${DB_PORT}
       AUTH0_DOMAIN: ${AUTH0_DOMAIN}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     depends_on:
