@@ -8,6 +8,7 @@ import { PERMISSIONS } from "../../auth/permissions";
 import AdminLayout from "../../features/administration/layout/AdminLayout";
 import ProductsPage from "../../features/administration/products/pages/ProductsPage";
 import InventoryHistoryPage from "../../features/administration/history/pages/InventoryHistoryPage";
+import SalesPage from "../../features/administration/sales/pages/SalesPage";
 
 function PlaceholderPage({ title }) {
   return (
@@ -103,10 +104,12 @@ export default function AppRoutes() {
       </Route>
 
       <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SALES_READ]} />}>
-        <Route
-          path="/administracion/ventas"
-          element={<PlaceholderPage title="Administración - Ventas" />}
-        />
+        <Route element={<AdminLayout />}>
+          <Route
+            path="/administracion/ventas"
+            element={<SalesPage />}
+          />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.INVENTORY_HISTORY_READ]} />}>
