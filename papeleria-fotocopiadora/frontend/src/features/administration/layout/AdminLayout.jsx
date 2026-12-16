@@ -87,6 +87,17 @@ export default function AdminLayout() {
             Historial
           </NavLink>
         )}
+
+        {permissions?.includes(PERMISSIONS.METRICS_READ) && (
+          <NavLink
+            to="/tienda/metricas"
+            className={({ isActive }) =>
+              `admin-layout__link ${isActive ? "admin-layout__link--active" : ""}`
+            }
+          >
+            Métricas
+          </NavLink>
+        )}
       </nav>
 
       <main className="admin-layout__content">
