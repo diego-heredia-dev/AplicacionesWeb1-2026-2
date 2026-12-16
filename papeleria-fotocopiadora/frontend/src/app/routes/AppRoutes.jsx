@@ -7,6 +7,7 @@ import LogoutButton from "../../auth/LogoutButton";
 import { PERMISSIONS } from "../../auth/permissions";
 import AdminLayout from "../../features/administration/layout/AdminLayout";
 import ProductsPage from "../../features/administration/products/pages/ProductsPage";
+import InventoryHistoryPage from "../../features/administration/history/pages/InventoryHistoryPage";
 
 function PlaceholderPage({ title }) {
   return (
@@ -109,10 +110,12 @@ export default function AppRoutes() {
       </Route>
 
       <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.INVENTORY_HISTORY_READ]} />}>
-        <Route
-          path="/administracion/historial"
-          element={<PlaceholderPage title="Administración - Historial" />}
-        />
+        <Route element={<AdminLayout />}>
+          <Route
+            path="/administracion/historial"
+            element={<InventoryHistoryPage />}
+          />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.PRODUCTS_READ]} />}>
